@@ -1,0 +1,271 @@
+/* FullCalendar Corporate Banking Theme - Clean, Professional, Finance Style */
+:root {
+  /* Core palette */
+  --fc-bg: #ffffff;
+  --fc-surface: #f8fafc;
+  --fc-border: #e2e8f0;
+  --fc-muted: #64748b;
+  --fc-text: #0f172a;
+  --fc-primary: #D41C2C;
+  --fc-accent: #D41C2C;
+  --fc-success: #D41C2C;
+
+  /* FullCalendar variables */
+  --fc-page-bg-color: var(--fc-surface);
+  --fc-border-color: var(--fc-border);
+  --fc-neutral-bg-color: #f1f5f9;
+  --fc-neutral-text-color: var(--fc-muted);
+  --fc-today-bg-color: rgba(212, 28, 44, 0.12);
+  --fc-highlight-color: rgba(212, 28, 44, 0.12);
+
+  --fc-event-bg-color: #ffffff;
+  --fc-event-border-color: var(--fc-border);
+  --fc-event-text-color: var(--fc-text);
+
+  --fc-button-bg-color: #ffffff;
+  --fc-button-border-color: var(--fc-border);
+  --fc-button-text-color: var(--fc-text);
+  --fc-button-hover-bg-color: #fee2e2;
+  --fc-button-hover-border-color: #fecaca;
+  --fc-button-active-bg-color: #fecaca;
+  --fc-button-active-border-color: #fecaca;
+  --fc-button-active-text-color: #7f0c16;
+
+  --fc-now-indicator-color: #D41C2C;
+}
+
+.fc {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--fc-text);
+}
+
+/* Calendar container */
+.fc .fc-view-harness {
+  /* background: var(--fc-bg); */
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  padding: 12px;
+}
+
+/* Header */
+.fc .fc-toolbar {
+  gap: 8px;
+  padding: 8px 4px 12px;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fc-text);
+  letter-spacing: 0.2px;
+}
+
+.fc .fc-button {
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  box-shadow: none;
+  transition: all 0.15s ease;
+}
+
+.fc .fc-button:focus,
+.fc .fc-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+
+.fc .fc-button-primary:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.fc .fc-toolbar-chunk .fc-button-group > .fc-button {
+  border-radius: 10px;
+}
+
+/* Grid */
+.fc .fc-scrollgrid {
+  border: none;
+}
+
+.fc .fc-scrollgrid-section > td {
+  border: none;
+}
+
+.fc .fc-col-header-cell {
+  background: var(--fc-bg);
+  color: var(--fc-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: none;
+  padding: 10px 0;
+}
+
+.fc .fc-daygrid-day {
+  border-color: var(--fc-border);
+  transition: background 0.2s ease;
+}
+
+.fc .fc-daygrid-day-frame {
+  padding: 6px 6px 8px;
+  min-height: 96px;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fc-text);
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+/* Today highlight */
+.fc .fc-daygrid-day.fc-day-today {
+  background: var(--fc-today-bg-color);
+}
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: var(--fc-accent);
+  background: rgba(14, 165, 233, 0.12);
+}
+
+/* Weekend subtle tint */
+.fc .fc-daygrid-day.fc-day-sat,
+.fc .fc-daygrid-day.fc-day-sun {
+  background: #f9fafb;
+}
+.fc .fc-daygrid-day.fc-day-sat .fc-daygrid-day-number,
+.fc .fc-daygrid-day.fc-day-sun .fc-daygrid-day-number {
+  color: #475569;
+}
+
+/* Hover */
+.fc .fc-daygrid-day:hover {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+/* Events */
+.fc .fc-daygrid-event {
+  border-radius: 10px;
+  border: 1px solid var(--fc-border);
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.05);
+  padding: 2px 6px;
+  margin: 4px 0;
+  overflow: hidden;
+}
+
+.fc .fc-event-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fc-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Left border accent for events */
+.fc .fc-event {
+  position: relative;
+}
+.fc .fc-event::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 4px;
+  background: #D41C2C;
+}
+
+/* Category colors */
+.fc .event-internal::before { background: #1e3a8a; }
+.fc .event-retail::before { background: #0ea5e9; }
+.fc .event-risk::before { background: #ef4444; }
+.fc .event-training::before { background: #10b981; }
+.fc .event-ops::before { background: #8b5cf6; }
+
+/* Selected date highlight (if using selection) */
+.fc .fc-highlight {
+  background: var(--fc-highlight-color);
+}
+
+/* Timegrid tweaks if used */
+.fc .fc-timegrid-slot {
+  border-color: var(--fc-border);
+}
+.fc .fc-timegrid-axis {
+  color: var(--fc-muted);
+  font-size: 0.75rem;
+}
+
+/* Sidebar / list view styling */
+.fc .fc-list {
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--fc-bg);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+.fc .fc-list-day-cushion {
+  background: var(--fc-surface);
+  color: var(--fc-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.fc .fc-list-event:hover td {
+  background: rgba(14, 165, 233, 0.06);
+}
+
+/* Tooltip for truncated titles */
+.fc .fc-event-title:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .fc .fc-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+  .fc .fc-daygrid-day-frame {
+    min-height: 80px;
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fc-bg: #0b1220;
+    --fc-surface: #0f172a;
+    --fc-border: #1f2937;
+    --fc-muted: #94a3b8;
+    --fc-text: #e2e8f0;
+    --fc-neutral-bg-color: #111827;
+    --fc-today-bg-color: rgba(14, 165, 233, 0.15);
+    --fc-highlight-color: rgba(14, 165, 233, 0.2);
+    --fc-event-bg-color: #0f172a;
+    --fc-event-border-color: #1f2937;
+    --fc-event-text-color: #e2e8f0;
+    --fc-button-bg-color: #0f172a;
+    --fc-button-border-color: #1f2937;
+    --fc-button-text-color: #e2e8f0;
+  }
+
+  .fc .fc-view-harness {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .fc .fc-daygrid-day.fc-day-sat,
+  .fc .fc-daygrid-day.fc-day-sun {
+    background: #0b1220;
+  }
+}
