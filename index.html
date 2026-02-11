@@ -221,6 +221,34 @@
   background: rgba(212, 28, 44, 0.06);
 }
 
+/* Calendar panel sizing */
+#fullCalendar {
+  max-width: 760px;
+  margin: 0 auto;
+}
+#fullCalendar .fc .fc-view-harness {
+  padding: 8px;
+  border-radius: 12px;
+}
+#fullCalendar .fc .fc-toolbar-title {
+  font-size: 1rem;
+}
+#fullCalendar .fc .fc-daygrid-day-frame {
+  min-height: 76px;
+  padding: 4px 4px 6px;
+}
+#fullCalendar .fc .fc-col-header-cell {
+  padding: 6px 0;
+  font-size: 0.68rem;
+}
+#fullCalendar .fc .fc-daygrid-event {
+  margin: 2px 0;
+  padding: 1px 5px;
+}
+#fullCalendar .fc .fc-event-title {
+  font-size: 0.7rem;
+}
+
 @media (max-width: 768px) {
   .fc .fc-toolbar {
     flex-direction: column;
@@ -297,6 +325,19 @@
               <div class="text-xs text-white/70">Seconds</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-6 md:px-10 mt-8">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-1 h-6 bg-wfRed rounded-full"></span>
+            <h2 class="text-2xl font-semibold">Ongoing Events</h2>
+          </div>
+          <div class="text-xs text-slate-400">Live now</div>
+        </div>
+        <div class="relative">
+          <div id="ongoingCarousel" class="flex gap-4 overflow-x-auto scroll-smooth pb-2"></div>
         </div>
       </section>
 
@@ -472,22 +513,24 @@
                   <select id="participantEvent" class="px-4 py-2 rounded-lg border border-slate-200"></select>
                 </div>
               </div>
-              <div class="bg-white rounded-xl shadow-sm overflow-auto">
+              <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-auto max-h-[560px]">
                 <table class="min-w-full text-sm">
-                  <thead class="bg-slate-50 text-slate-500">
+                  <thead class="bg-slate-50 text-slate-600 sticky top-0 z-10 border-b border-slate-200">
                     <tr>
-                      <th class="text-left px-4 py-3">Full Name</th>
-                      <th class="text-left px-4 py-3">Email</th>
-                      <th class="text-left px-4 py-3">Employee Code</th>
-                      <th class="text-left px-4 py-3">Phone</th>
-                      <th class="text-left px-4 py-3">Event</th>
-                      <th class="text-left px-4 py-3">Date</th>
-                      <th class="text-left px-4 py-3">Status</th>
-                      <th class="text-left px-4 py-3">Reg ID</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Full Name</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Email</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Employee Code</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Phone</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Event</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Date</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Status</th>
+                      <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">Reg ID</th>
                     </tr>
                   </thead>
                   <tbody id="participantsTable" class="divide-y divide-slate-100"></tbody>
                 </table>
+                </div>
               </div>
             </section>
 
@@ -535,12 +578,10 @@
                   <h2 class="text-2xl font-semibold">Catalogue</h2>
                   <p class="text-sm text-slate-500">Add past events to the catalogue, or remove them when no longer needed.</p>
                 </div>
-                <button id="addCatalogueBtn" class="px-4 py-2 rounded-lg bg-wfRed hover:bg-red-700 text-white font-semibold transition">+ Add Past Event</button>
-              </div>
-              <div class="bg-white rounded-xl shadow-sm p-4 flex flex-col md:flex-row md:items-center gap-3">
-                <div class="text-sm text-slate-500">Add from events:</div>
-                <select id="addCatalogueSelect" class="px-3 py-2 rounded-lg border border-slate-200 flex-1"></select>
-                <button id="addCatalogueFromEventBtn" class="px-4 py-2 rounded-lg bg-wfRed hover:bg-red-700 text-white text-sm font-semibold transition">Add to Catalogue</button>
+                <div class="flex items-center gap-2">
+                  <button id="openCatalogueLookupBtn" class="px-4 py-2 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 font-semibold transition">Lookup Events</button>
+                  <button id="addCatalogueBtn" class="px-4 py-2 rounded-lg bg-wfRed hover:bg-red-700 text-white font-semibold transition">+ Add Past Event</button>
+                </div>
               </div>
               <div id="catalogueAdminGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
@@ -628,10 +669,11 @@
   <div id="modalBackdrop" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-40"></div>
 
   <div id="eventModal" class="fixed inset-0 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-2xl shadow-card w-full max-w-3xl mx-4 overflow-hidden">
+    <div class="relative bg-white rounded-2xl shadow-card w-full max-w-3xl mx-4 overflow-hidden">
+      <button class="absolute z-10 right-6 top-5 text-slate-500 hover:text-red-700 text-xl leading-none" onclick="closeModal('eventModal')" aria-label="Close event details">×</button>
       <div id="eventModalImage" class="h-52 bg-cover bg-center"></div>
-      <div class="p-6 grid md:grid-cols-2 gap-6">
-        <div class="space-y-3">
+      <div id="eventModalBody" class="p-6 grid md:grid-cols-2 gap-6">
+        <div id="eventModalInfoPanel" class="space-y-3 flex flex-col">
           <div class="flex items-start justify-between">
             <div>
               <h3 id="eventModalTitle" class="text-2xl font-semibold"></h3>
@@ -640,11 +682,9 @@
             <button class="text-slate-400 md:hidden" onclick="closeModal('eventModal')">✕</button>
           </div>
           <p id="eventModalDesc" class="text-slate-600"></p>
-          <div class="border border-slate-100 rounded-xl p-4 bg-slate-50">
-            <p class="text-sm text-slate-500">Complete your information to confirm registration.</p>
-          </div>
+          <p class="text-base text-slate-700"><span class="font-bold text-red-700">Total Participants:</span> <span id="eventModalParticipants" class="font-bold text-slate-900">0</span></p>
         </div>
-        <div>
+        <div id="eventModalRegisterPanel">
           <div class="flex items-center justify-between">
             <h4 class="text-lg font-semibold">Register</h4>
             <button class="text-slate-400 hidden md:block" onclick="closeModal('eventModal')">✕</button>
@@ -737,7 +777,11 @@
         </div>
         <form id="createEventForm" class="mt-4 space-y-3">
           <input required name="title" type="text" placeholder="Event Title" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
-          <input required name="datetime" type="text" placeholder="Date & Time" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
+          <input required name="datetime" type="text" placeholder="Event Date (e.g. Mar 18, 2026)" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input required name="startTime" type="text" placeholder="Start Time (e.g. 9:00 AM)" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
+            <input required name="endTime" type="text" placeholder="End Time (e.g. 10:30 AM)" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
+          </div>
           <input required name="location" type="text" placeholder="Location" class="w-full px-4 py-2 rounded-lg border border-slate-200" />
           <textarea required name="description" placeholder="Description" class="w-full px-4 py-2 rounded-lg border border-slate-200" rows="3"></textarea>
           <div>
@@ -778,6 +822,24 @@
           </div>
           <button type="submit" class="w-full mt-2 px-4 py-2 rounded-lg bg-wfRed hover:bg-red-700 text-white font-semibold transition">Add to Catalogue</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="catalogueLookupModal" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-card w-full max-w-3xl mx-4">
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-semibold">Lookup Events</h3>
+            <p class="text-sm text-slate-500">Search existing events and add them to the past events catalogue.</p>
+          </div>
+          <button class="text-slate-400 text-xl leading-none" onclick="closeModal('catalogueLookupModal')" aria-label="Close">×</button>
+        </div>
+        <div class="mt-4">
+          <input id="catalogueLookupSearch" type="text" placeholder="Search by title, location, or date" class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:border-red-600 focus:outline-none" />
+        </div>
+        <div id="catalogueLookupList" class="mt-4 max-h-[420px] overflow-auto space-y-3 pr-1"></div>
       </div>
     </div>
   </div>
@@ -1485,33 +1547,116 @@
     let chartsInitialized = false;
     let searchQuery = "";
 
+    function deriveEndTime(startTime) {
+      const match = String(startTime || "").trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+      if (!match) return "10:30 AM";
+      let hours = parseInt(match[1], 10) % 12;
+      const mins = parseInt(match[2], 10);
+      const period = match[3].toUpperCase();
+      if (period === "PM") hours += 12;
+      const totalMinutes = (hours * 60 + mins + 90) % (24 * 60);
+      const outHours24 = Math.floor(totalMinutes / 60);
+      const outMins = totalMinutes % 60;
+      const outPeriod = outHours24 >= 12 ? "PM" : "AM";
+      const outHours12 = outHours24 % 12 || 12;
+      return `${outHours12}:${String(outMins).padStart(2, "0")} ${outPeriod}`;
+    }
+
+    function normalizeEvent(event) {
+      if (!event || typeof event !== "object") return null;
+      const datetime = String(event.datetime || "").trim();
+      const [datePartRaw, timePartRaw] = datetime.split("·");
+      const datePart = (event.date || datePartRaw || "Mar 1, 2026").trim();
+      const startTime = (event.startTime || timePartRaw || "9:00 AM").trim();
+      const endTime = (event.endTime || deriveEndTime(startTime)).trim();
+      return {
+        id: event.id || `EVT-${Date.now()}`,
+        title: event.title || "Untitled Event",
+        datetime: `${datePart} · ${startTime}`,
+        date: datePart,
+        startTime,
+        endTime,
+        location: event.location || "TBD",
+        description: event.description || "No description provided.",
+        type: event.type === "Private" ? "Private" : "Public",
+        code: event.code || "",
+        hidden: Boolean(event.hidden),
+        cover: event.cover || "https://picsum.photos/seed/wfdefault/900/600"
+      };
+    }
+
+    function normalizeCatalogueItem(item) {
+      if (!item || typeof item !== "object") return null;
+      return {
+        id: item.id || `CAT-${Date.now()}`,
+        sourceEventId: item.sourceEventId || "",
+        title: item.title || "Past Event",
+        date: item.date || "Jan 1, 2026",
+        location: item.location || "TBD",
+        summary: item.summary || item.description || "Event summary unavailable.",
+        image: item.image || item.cover || "https://picsum.photos/seed/wfcat/900/600"
+      };
+    }
+
+    function isEventLike(item) {
+      return Boolean(item && (item.type || item.datetime || String(item.id || "").startsWith("EVT-")));
+    }
+
+    function formatEventSchedule(event) {
+      const normalized = normalizeEvent(event);
+      return `${normalized.date} · ${normalized.startTime} to ${normalized.endTime}`;
+    }
+
     function loadState() {
+      const seedEvents = [
+        ...seedData.events,
+        ...seedData.catalogue.filter(isEventLike)
+      ].map(normalizeEvent).filter(Boolean);
+      const seedCatalogue = seedData.catalogue
+        .filter((item) => !isEventLike(item))
+        .map(normalizeCatalogueItem)
+        .filter(Boolean);
+
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          parsed.events = parsed.events || [];
-          parsed.registrations = parsed.registrations || [];
-          parsed.catalogue = parsed.catalogue || [];
+          const parsedEvents = (parsed.events || []).map(normalizeEvent).filter(Boolean);
+          const parsedCatalogue = (parsed.catalogue || []).map(normalizeCatalogueItem).filter(Boolean);
+          const parsedRegistrations = parsed.registrations || [];
 
           const mergeById = (list, seedList) => {
-            const map = new Map(list.map((item) => [item.id, item]));
-            seedList.forEach((seed) => {
-              if (!map.has(seed.id)) map.set(seed.id, seed);
+            const map = new Map(seedList.map((item) => [item.id, item]));
+            list.forEach((item) => {
+              if (item && item.id) map.set(item.id, item);
             });
             return Array.from(map.values());
           };
 
-          parsed.events = mergeById(parsed.events, seedData.events);
-          parsed.registrations = mergeById(parsed.registrations, seedData.registrations);
-          parsed.catalogue = mergeById(parsed.catalogue, seedData.catalogue);
-          return parsed;
+          const merged = {
+            events: mergeById(parsedEvents, seedEvents),
+            registrations: mergeById(parsedRegistrations, seedData.registrations),
+            catalogue: mergeById(parsedCatalogue, seedCatalogue)
+          };
+          if (!merged.events.some((e) => e.type === "Public" && !e.hidden)) {
+            merged.events.slice(0, 5).forEach((e) => {
+              e.type = "Public";
+              e.hidden = false;
+            });
+          }
+          return merged;
         } catch (err) {
           localStorage.removeItem(STORAGE_KEY);
         }
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData));
-      return JSON.parse(JSON.stringify(seedData));
+
+      const initial = {
+        events: seedEvents,
+        registrations: [...seedData.registrations],
+        catalogue: seedCatalogue
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return JSON.parse(JSON.stringify(initial));
     }
 
     function saveState() {
@@ -1525,6 +1670,49 @@
 
     function publicEvents() {
       return state.events.filter((e) => e.type === "Public" && !e.hidden);
+    }
+
+        function renderOngoing() {
+      const carousel = document.getElementById("ongoingCarousel");
+      if (!carousel) return;
+      carousel.innerHTML = "";
+
+      const today = new Date();
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+
+      let ongoing = publicEvents().filter((event) => {
+        const datePart = event.datetime.split('·')[0].trim();
+        const parsed = new Date(datePart);
+        return !isNaN(parsed) && parsed >= start && parsed < end;
+      });
+
+      if (!ongoing.length) {
+        ongoing = publicEvents().slice(0, 4);
+      }
+
+      if (!ongoing.length) {
+        const empty = document.createElement("div");
+        empty.className = "text-sm text-slate-400";
+        empty.textContent = "No events in progress right now.";
+        carousel.appendChild(empty);
+        return;
+      }
+
+      ongoing.forEach((event) => {
+        const card = document.createElement("button");
+        card.className = "min-w-[280px] bg-white rounded-2xl shadow-sm overflow-hidden text-left";
+        card.innerHTML = `
+          <div class="h-36 bg-cover bg-center" style="background-image:url('${event.cover || 'https://picsum.photos/seed/wfdefault/900/600'}')"></div>
+          <div class="p-4">
+            <p class="text-xs uppercase tracking-[0.2em] text-slate-400">${formatEventSchedule(event)}</p>
+            <h3 class="text-base font-semibold mt-1">${event.title}</h3>
+            <p class="text-xs text-slate-500 mt-1">${event.location}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => openEventModal(event.id, { allowRegistration: false }));
+        carousel.appendChild(card);
+      });
     }
 
     function renderEvents() {
@@ -1543,7 +1731,7 @@
           <div class="p-5 flex-1 flex flex-col">
             <h3 class="text-lg font-semibold">${event.title}</h3>
             <div class="mt-2 text-sm text-slate-500 space-y-1">
-              <div>📅 ${event.datetime}</div>
+              <div>📅 ${formatEventSchedule(event)}</div>
               <div>📍 ${event.location}</div>
             </div>
             <p class="mt-3 text-sm text-slate-600 line-clamp-3">${event.description}</p>
@@ -1564,14 +1752,28 @@
       });
     }
 
-    function openEventModal(eventId) {
+    function openEventModal(eventId, options = {}) {
       const event = state.events.find((ev) => ev.id === eventId);
       if (!event) return;
+      const allowRegistration = options.allowRegistration !== false;
+      const participantCount = state.registrations.filter((r) => r.eventId === event.id).length;
       selectedEvent = event;
       document.getElementById("eventModalImage").style.backgroundImage = `url('${event.cover}')`;
       document.getElementById("eventModalTitle").textContent = event.title;
-      document.getElementById("eventModalMeta").textContent = `${event.datetime} · ${event.location}`;
+      document.getElementById("eventModalMeta").textContent = `${formatEventSchedule(event)} · ${event.location}`;
       document.getElementById("eventModalDesc").textContent = event.description;
+      document.getElementById("eventModalParticipants").textContent = participantCount;
+      const modalBody = document.getElementById("eventModalBody");
+      const infoPanel = document.getElementById("eventModalInfoPanel");
+      if (modalBody) {
+        modalBody.classList.toggle("md:grid-cols-1", !allowRegistration);
+        modalBody.classList.toggle("md:grid-cols-2", allowRegistration);
+      }
+      if (infoPanel) {
+        infoPanel.classList.toggle("items-center", !allowRegistration);
+        infoPanel.classList.toggle("text-center", !allowRegistration);
+      }
+      document.getElementById("eventModalRegisterPanel").classList.toggle("hidden", !allowRegistration);
       showModal("eventModal");
     }
 
@@ -1590,7 +1792,7 @@
     }
 
     function closeAllModals() {
-      ["eventModal", "createEventModal", "scanModal", "qrModal", "catalogueModal", "adminEventModal"].forEach((id) => {
+      ["eventModal", "createEventModal", "scanModal", "qrModal", "catalogueModal", "catalogueLookupModal", "adminEventModal"].forEach((id) => {
         document.getElementById(id).classList.add("hidden");
         document.getElementById(id).classList.remove("flex");
       });
@@ -1650,7 +1852,7 @@
                 <option value="hidden" ${event.hidden ? 'selected' : ''}>Hidden</option>
               </select>
             </div>
-            <p class="text-xs text-slate-500 mt-1">${event.datetime}</p>
+            <p class="text-xs text-slate-500 mt-1">${formatEventSchedule(event)}</p>
             <p class="text-xs text-slate-500">${event.location}</p>
           </div>
         `;
@@ -1678,7 +1880,7 @@
       if (!selectedEvent) return;
 
       document.getElementById("adminEventTitle").textContent = selectedEvent.title;
-      document.getElementById("adminEventMeta").textContent = `${selectedEvent.datetime} · ${selectedEvent.location}`;
+      document.getElementById("adminEventMeta").textContent = `${formatEventSchedule(selectedEvent)} · ${selectedEvent.location}`;
       document.getElementById("adminEventDesc").textContent = selectedEvent.description;
 
       const toggleBtn = document.getElementById("adminEventToggleBtn");
@@ -1728,7 +1930,9 @@
       if (!selectedEvent) return;
       const form = document.getElementById("createEventForm");
       form.title.value = selectedEvent.title;
-      form.datetime.value = selectedEvent.datetime;
+      form.datetime.value = selectedEvent.date || selectedEvent.datetime.split("·")[0].trim();
+      form.startTime.value = selectedEvent.startTime || selectedEvent.datetime.split("·")[1]?.trim() || "";
+      form.endTime.value = selectedEvent.endTime || "";
       form.location.value = selectedEvent.location;
       form.description.value = selectedEvent.description;
     }
@@ -1747,20 +1951,21 @@
           const matchEvent = eventFilter === "all" || reg.eventId === eventFilter;
           return matchQuery && matchStatus && matchEvent;
         })
-        .forEach((reg) => {
+        .forEach((reg, index) => {
           const event = state.events.find((ev) => ev.id === reg.eventId);
           const row = document.createElement("tr");
+          row.className = `${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"} hover:bg-red-50/40 transition-colors`;
           row.innerHTML = `
-            <td class="px-4 py-3">${reg.name}</td>
-            <td class="px-4 py-3">${reg.email}</td>
-            <td class="px-4 py-3">${reg.employeeCode}</td>
-            <td class="px-4 py-3">${reg.phone}</td>
-            <td class="px-4 py-3">${event?.title || ""}</td>
-            <td class="px-4 py-3">${reg.date}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">${reg.name}</td>
+            <td class="px-4 py-3 text-slate-600">${reg.email}</td>
+            <td class="px-4 py-3 text-slate-700">${reg.employeeCode}</td>
+            <td class="px-4 py-3 text-slate-700">${reg.phone}</td>
+            <td class="px-4 py-3 text-slate-700">${event?.title || ""}</td>
+            <td class="px-4 py-3 text-slate-600">${reg.date}</td>
             <td class="px-4 py-3">
               <span class="px-2 py-1 rounded-full text-xs font-semibold ${reg.status === "Attended" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">${reg.status}</span>
             </td>
-            <td class="px-4 py-3 text-xs text-slate-500">${reg.id}</td>
+            <td class="px-4 py-3 text-xs text-slate-500 font-mono">${reg.id}</td>
           `;
           table.appendChild(row);
         });
@@ -1815,26 +2020,60 @@
           });
         });
       }
+    }
 
-      const select = document.getElementById("addCatalogueSelect");
-      if (select) {
-        const existingIds = new Set(state.catalogue.map((c) => c.sourceEventId).filter(Boolean));
-        select.innerHTML = '';
-        const eligible = state.events.filter((e) => !existingIds.has(e.id));
-        if (eligible.length === 0) {
-          const opt = document.createElement('option');
-          opt.value = '';
-          opt.textContent = 'No new events to add';
-          select.appendChild(opt);
-        } else {
-          eligible.forEach((event) => {
-            const opt = document.createElement('option');
-            opt.value = event.id;
-            opt.textContent = `${event.title} · ${event.datetime}`;
-            select.appendChild(opt);
-          });
-        }
+    function addEventToCatalogue(eventId) {
+      const event = state.events.find((e) => e.id === eventId);
+      if (!event) return;
+      const exists = state.catalogue.some((c) => c.sourceEventId === eventId);
+      if (exists) return;
+      const newItem = {
+        id: `CAT-${Date.now()}`,
+        sourceEventId: event.id,
+        title: event.title,
+        date: event.date || event.datetime.split("·")[0].trim(),
+        location: event.location,
+        summary: event.description,
+        image: event.cover || "https://picsum.photos/seed/wfcat/900/600"
+      };
+      state.catalogue.unshift(newItem);
+      saveState();
+      renderCatalogue();
+      renderCatalogueLookup(document.getElementById("catalogueLookupSearch")?.value || "");
+    }
+
+    function renderCatalogueLookup(query = "") {
+      const list = document.getElementById("catalogueLookupList");
+      if (!list) return;
+      const q = query.trim().toLowerCase();
+      const existingIds = new Set(state.catalogue.map((c) => c.sourceEventId).filter(Boolean));
+      const eligible = state.events.filter((event) => {
+        if (existingIds.has(event.id)) return false;
+        if (!q) return true;
+        const text = `${event.title} ${event.location} ${event.date || ""}`.toLowerCase();
+        return text.includes(q);
+      });
+      list.innerHTML = "";
+      if (!eligible.length) {
+        list.innerHTML = `<div class="text-sm text-slate-500 bg-slate-50 rounded-xl p-4">No matching events found.</div>`;
+        return;
       }
+      eligible.forEach((event) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-white";
+        card.innerHTML = `
+          <div class="w-20 h-16 rounded-lg bg-cover bg-center flex-shrink-0" style="background-image:url('${event.cover || "https://picsum.photos/seed/wfcat/900/600"}')"></div>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold truncate">${event.title}</p>
+            <p class="text-xs text-slate-500 truncate">${formatEventSchedule(event)} · ${event.location}</p>
+          </div>
+          <button class="px-3 py-2 rounded-lg bg-wfRed hover:bg-red-700 text-white text-sm font-semibold transition" data-add-cat-event="${event.id}">Add</button>
+        `;
+        list.appendChild(card);
+      });
+      list.querySelectorAll("[data-add-cat-event]").forEach((btn) => {
+        btn.addEventListener("click", () => addEventToCatalogue(btn.getAttribute("data-add-cat-event")));
+      });
     }
 
     function renderParticipantFilters() {
@@ -1849,97 +2088,8 @@
       });
     }
 
-    function getEventDate(event) {
-      const datePart = event.datetime.split('·')[0].trim();
-      const parsed = new Date(datePart);
-      return isNaN(parsed) ? null : parsed;
-    }
-
-    function renderCalendarEvents(selectedDate) {
-      const list = document.getElementById("calendarEventList");
-      const participantList = document.getElementById("calendarParticipantList");
-      const participantSearch = document.getElementById("calendarParticipantSearch");
-      if (!list || !participantList) return;
-      list.innerHTML = "";
-      participantList.innerHTML = "";
-      if (participantSearch) participantSearch.value = "";
-
-      const selectedStr = selectedDate ? selectedDate.toDateString() : null;
-      const events = state.events.filter((event) => {
-        const date = getEventDate(event);
-        return date && date.toDateString() === selectedStr;
-      });
-      if (!events.length) {
-        return;
-      }
-
-      const allParticipants = [];
-      events.forEach((event) => {
-        const row = document.createElement('div');
-        row.className = 'border border-slate-100 rounded-lg p-3';
-        row.innerHTML = `<div class="font-semibold">${event.title}</div>
-          <div class="text-xs text-slate-500">${event.datetime} · ${event.location}</div>
-          <div class="text-xs text-slate-600 mt-1">${event.description}</div>`;
-        list.appendChild(row);
-
-        const regs = state.registrations.filter((r) => r.eventId === event.id);
-        regs.forEach((r) => allParticipants.push(r));
-      });
-
-      const renderParticipantsList = (items) => {
-        participantList.innerHTML = "";
-        items.slice(0, 10).forEach((r) => {
-          const p = document.createElement('div');
-          p.className = 'flex items-center justify-between border border-slate-100 rounded-lg px-3 py-2';
-          p.innerHTML = `<span>${r.name}</span><span class="text-xs ${r.status === 'Attended' ? 'text-green-600' : 'text-slate-400'}">${r.status}</span>`;
-          participantList.appendChild(p);
-        });
-      };
-
-      renderParticipantsList(allParticipants);
-
-      if (participantSearch) {
-        participantSearch.oninput = (e) => {
-          const q = e.target.value.toLowerCase();
-          const filtered = allParticipants.filter((p) => p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q));
-          renderParticipantsList(filtered);
-        };
-      }
-    }
-
-    function initCalendar() {
-      const input = document.getElementById("calendarPicker");
-      const inline = document.getElementById("calendarInline");
-      if (!input || !inline || typeof flatpickr === 'undefined') return;
-
-      const eventDates = state.events.map(getEventDate).filter(Boolean).map((d) => d.toDateString());
-
-      flatpickr(inline, {
-        inline: true,
-        onDayCreate: function(_, __, fp, dayElem) {
-          const dayDate = dayElem.dateObj.toDateString();
-          if (eventDates.includes(dayDate)) {
-            const dot = document.createElement('span');
-            dot.className = 'block w-2 h-2 bg-wfRed rounded-full mx-auto mt-1';
-            dayElem.appendChild(dot);
-          }
-        },
-        onChange: function(selectedDates) {
-          renderCalendarEvents(selectedDates[0]);
-        }
-      });
-
-      flatpickr(input, {
-        onChange: function(selectedDates) {
-          renderCalendarEvents(selectedDates[0]);
-        }
-      });
-
-      renderCalendarEvents(new Date());
-    }
-
     function parseEventDate(event) {
-      const datePart = event.datetime.split('·')[0].trim();
+      const datePart = (event.date || event.datetime.split('·')[0]).trim();
       const parsed = new Date(datePart);
       return isNaN(parsed) ? null : parsed;
     }
@@ -1995,17 +2145,26 @@
     }
 
     function getEventDate(event) {
-      const datePart = event.datetime.split('·')[0].trim();
+      const datePart = (event.date || event.datetime.split('·')[0]).trim();
       const parsed = new Date(datePart);
       return isNaN(parsed) ? null : parsed;
+    }
+
+    function toLocalISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
     function renderCalendarEvents(selectedDate) {
       const list = document.getElementById("calendarEventList");
       const participantList = document.getElementById("calendarParticipantList");
+      const participantSearch = document.getElementById("calendarParticipantSearch");
       if (!list || !participantList) return;
       list.innerHTML = "";
       participantList.innerHTML = "";
+      if (participantSearch) participantSearch.value = "";
       const selectedStr = selectedDate ? selectedDate.toDateString() : null;
       const events = state.events.filter((event) => {
         const date = getEventDate(event);
@@ -2016,29 +2175,48 @@
         participantList.innerHTML = '<div class="text-slate-400 text-sm">No participants to show.</div>';
         return;
       }
+      const participants = [];
       events.forEach((event) => {
         const row = document.createElement('div');
         row.className = 'border border-slate-100 rounded-lg p-3';
         row.innerHTML = `<div class="font-semibold">${event.title}</div>
-          <div class="text-xs text-slate-500">${event.datetime} · ${event.location}</div>
+          <div class="text-xs text-slate-500">${formatEventSchedule(event)} · ${event.location}</div>
           <div class="text-xs text-slate-600 mt-1">${event.description}</div>`;
         list.appendChild(row);
-
-        const regs = state.registrations.filter((r) => r.eventId === event.id);
-        if (regs.length === 0) {
-          const p = document.createElement('div');
-          p.className = 'text-slate-400 text-sm';
-          p.textContent = 'No registrations yet.';
-          participantList.appendChild(p);
-        } else {
-          regs.slice(0, 6).forEach((r) => {
-            const p = document.createElement('div');
-            p.className = 'flex items-center justify-between border border-slate-100 rounded-lg px-3 py-2';
-            p.innerHTML = `<span>${r.name}</span><span class="text-xs ${r.status === 'Attended' ? 'text-green-600' : 'text-slate-400'}">${r.status}</span>`;
-            participantList.appendChild(p);
-          });
-        }
+        state.registrations
+          .filter((r) => r.eventId === event.id)
+          .forEach((r) => participants.push(r));
       });
+
+      const renderParticipantRows = (rows) => {
+        participantList.innerHTML = "";
+        if (!rows.length) {
+          participantList.innerHTML = '<div class="text-slate-400 text-sm">No participants to show.</div>';
+          return;
+        }
+        rows.slice(0, 10).forEach((r) => {
+          const p = document.createElement('div');
+          p.className = 'flex items-center justify-between border border-slate-100 rounded-lg px-3 py-2';
+          p.innerHTML = `<span>${r.name}</span><span class="text-xs ${r.status === 'Attended' ? 'text-green-600' : 'text-slate-400'}">${r.status}</span>`;
+          participantList.appendChild(p);
+        });
+      };
+
+      renderParticipantRows(participants);
+
+      if (participantSearch) {
+        participantSearch.oninput = (e) => {
+          const q = e.target.value.toLowerCase().trim();
+          if (!q) {
+            renderParticipantRows(participants);
+            return;
+          }
+          const filtered = participants.filter((p) =>
+            p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q) || p.employeeCode.toLowerCase().includes(q)
+          );
+          renderParticipantRows(filtered);
+        };
+      }
     }
 
     let calendarInstance = null;
@@ -2050,7 +2228,7 @@
       }
       const events = state.events.map((event) => {
         const date = getEventDate(event);
-        return date ? { title: event.title, start: date.toISOString().split('T')[0] } : null;
+        return date ? { title: event.title, start: toLocalISODate(date) } : null;
       }).filter(Boolean);
 
       calendarInstance = new FullCalendar.Calendar(container, {
@@ -2349,17 +2527,27 @@ function renderDashboard() {
       const isPrivate = document.getElementById("privateCheckbox").checked;
       const coverStyle = document.getElementById("imagePreview").style.backgroundImage;
       const coverValue = coverStyle ? coverStyle.replace(/^url\(["']?/, "").replace(/["']?\)$/, "") : "";
+      const dateValue = String(formData.get("datetime") || "").trim();
+      const startTimeValue = String(formData.get("startTime") || "").trim();
+      const endTimeValue = String(formData.get("endTime") || "").trim();
+      const datetimeValue = `${dateValue} · ${startTimeValue}`;
 
       if (selectedEvent) {
         selectedEvent.title = formData.get("title");
-        selectedEvent.datetime = formData.get("datetime");
+        selectedEvent.datetime = datetimeValue;
+        selectedEvent.date = dateValue;
+        selectedEvent.startTime = startTimeValue;
+        selectedEvent.endTime = endTimeValue;
         selectedEvent.location = formData.get("location");
         selectedEvent.description = formData.get("description");
       } else {
         const newEvent = {
           id: `EVT-${Date.now()}`,
           title: formData.get("title"),
-          datetime: formData.get("datetime"),
+          datetime: datetimeValue,
+          date: dateValue,
+          startTime: startTimeValue,
+          endTime: endTimeValue,
           location: formData.get("location"),
           description: formData.get("description"),
           type: isPrivate ? "Private" : "Public",
@@ -2378,6 +2566,7 @@ function renderDashboard() {
       document.getElementById("privateCheckbox").checked = false;
       closeModal("createEventModal");
       renderEvents();
+      renderOngoing();
       renderEventsList();
       renderParticipants();
       renderDashboard();
@@ -2401,27 +2590,11 @@ function renderDashboard() {
     }
 
     on("addCatalogueBtn", "click", () => showModal("catalogueModal"));
-
-    const addCatalogueFromEventBtn = document.getElementById("addCatalogueFromEventBtn");
-    if (addCatalogueFromEventBtn) {
-      addCatalogueFromEventBtn.addEventListener("click", () => {
-        const select = document.getElementById("addCatalogueSelect");
-        if (!select || !select.value) return;
-        const event = state.events.find((e) => e.id === select.value);
-        if (!event) return;
-        const newItem = {
-          id: `CAT-${Date.now()}`,
-          sourceEventId: event.id,
-          title: event.title,
-          date: event.datetime.split('·')[0].trim(),
-          location: event.location,
-          summary: event.description,
-          image: event.cover || "https://picsum.photos/seed/wfcat/900/600"
-        };
-        state.catalogue.unshift(newItem);
-        saveState();
-        renderCatalogue();
-      });
+    on("openCatalogueLookupBtn", "click", () => {
+      renderCatalogueLookup();
+      showModal("catalogueLookupModal");
+    });
+    on("catalogueLookupSearch", "input", (e) => renderCatalogueLookup(e.target.value));
 
     on("catalogueForm", "submit", (e) => {
         e.preventDefault();
@@ -2444,7 +2617,6 @@ function renderDashboard() {
         closeModal("catalogueModal");
         renderCatalogue();
       });
-    }
 
     let catalogueTimer = null;
     function advanceCatalogue(direction = 1) {
@@ -2466,6 +2638,7 @@ function renderDashboard() {
     on("modalBackdrop", "click", closeAllModals);
 
     renderEvents();
+    renderOngoing();
     renderEventsList();
     renderParticipantFilters();
     renderParticipants();
